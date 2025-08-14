@@ -562,7 +562,7 @@ const PitchLogPanel = ({
 const NewPitchForm = ({ isOpen, onClose, onSubmit, editingPitch }) => {
     const getInitialState = () => ({
         pitcher: 'Player', hand: 'R', type: 'Fastball', velocity: '90', spinRate: '2200',
-        releaseAngleV: '-2', releaseAngleH: '0',
+        releaseAngleV: '-2', releaseAngleH: '-2',
         releasePoint: { x: '1', y: '6', z: '6' },
         iVB: '15', HB: '5', spinAxis: '180',
     });
@@ -1339,12 +1339,22 @@ export default function App() {
                 .speed-controls button.active, .camera-controls button.active { background: var(--accent-primary); color: #0a0f14; font-weight: bold; }
 
                 .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-                .modal-content { background: var(--bg-color); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); width: 90%; max-width: 600px; }
+                .modal-content { background: var(--bg-color); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); width: 90%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; }
                 .modal-content h3 { margin-top: 0; text-align: center; }
-                .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-                .form-grid label { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; }
+                .modal-content form { display: flex; flex-direction: column; height: 100%; }
+
+.form-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+  gap: 1rem; 
+  margin-bottom: 1.5rem; 
+  overflow-y: auto; 
+  flex-grow: 1; 
+  padding-right: 1rem; 
+  min-height: 0; /* <-- Add this line */
+}                .form-grid label { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; }
                 .form-grid input, .form-grid select { background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem; border-radius: 6px; }
-                .form-actions { display: flex; justify-content: flex-end; gap: 1rem; }
+                .form-actions { display: flex; justify-content: flex-end; gap: 1rem; flex-shrink: 0; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
                 .form-actions button { background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
                 .form-actions button[type="submit"] { background: var(--accent-primary); color: var(--bg-color); font-weight: bold; }
                 .form-actions button.danger { background-color: var(--danger-color); }
@@ -1448,7 +1458,25 @@ export default function App() {
                     .speed-controls, .camera-controls {
                         gap: 0.25rem;
                     }
+                    
+                    /* 3. Make New Pitch Form mobile friendly */
+                    .modal-content {
+                        width: 95%;
+                        padding: 1.5rem;
+                    }
+                    .form-grid {
+                        grid-template-columns: 1fr;
+                        padding-right: 0.5rem;
+                    }
+                    .form-actions {
+                        flex-direction: column;
+                    }
+                    .form-actions button {
+                        width: 100%;
+                    }
                 }
+                
+                
 
                 /* Desktop Controls Layout */
                 @media (min-width: 768px) {
