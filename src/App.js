@@ -413,11 +413,11 @@ const ThreeScene = ({ visualizedPitches, animationProps, setCameraApi, maxTimeOf
     }, [animationProps, maxTimeOfFlight]);
 
     useEffect(() => {
+        // This effect can be used to highlight the hovered pitch in the 3D scene.
+        // The functionality was removed as per user request.
         pitchObjectsRef.current.forEach((obj, id) => {
             const isHighlighted = hoveredPitch?.id === id;
-            // Example: Make trail thicker and brighter on hover
-            obj.trail.material.depthWrite = isHighlighted;
-            obj.trail.scale.set(isHighlighted ? 1.5 : 1, isHighlighted ? 1.5 : 1, 1);
+            // e.g., obj.trail.material.opacity = isHighlighted ? 1.0 : 0.5;
         });
     }, [hoveredPitch]);
 
@@ -907,7 +907,7 @@ const StrikezoneChart = ({ visualizedPitches, onAddPitch, onDeletePitch, onPitch
                     {selectedPitchId && visualizedPitches.find(p => p.id === selectedPitchId)?.source === 'strikezone' && (
                         <button className="sz-action-button danger" onClick={handleDeleteClick}>Delete Pitch</button>
                     )}
-                    <button className="sz-action-button" onClick={handleClearLocalPitches}>Clear 2D Pitches</button>
+                    <button className="sz-action-button" onClick={handleClearLocalPitches}>Clear Pitches</button>
                 </div>
             </div>
         </div>
@@ -1194,11 +1194,11 @@ export default function App() {
         const target = { x: 0, y: 1.5, z: -MOUND_TO_PLATE_METERS / 2 };
         let position;
         switch (view) {
-            case 'catcher': position = { x: -1, y: 0.8, z: 5 }; break;
+            case 'catcher': position = { x: 0, y: 0.8, z: 5 }; break;
             case 'pitcher': position = { x: 0, y: 1.8, z: -MOUND_TO_PLATE_METERS - 7 }; break;
             case 'side': position = { x: 35, y: 1.5, z: -MOUND_TO_PLATE_METERS / 2 }; break;
             case 'top': position = { x: 0, y: 45, z: -MOUND_TO_PLATE_METERS / 2 }; break;
-            default: position = { x: -1, y: 0.8, z: 5 };
+            default: position = { x: 0, y: 0.8, z: 5 };
         }
         cameraApi.setCameraPosition(position);
         cameraApi.setTarget(target);
@@ -1266,10 +1266,10 @@ export default function App() {
                 .header-left { display: flex; align-items: center; gap: 1rem; }
                 .header-title { font-size: 1.2rem; font-weight: 700; letter-spacing: 1px; }
                 .view-switcher { display: flex; gap: 0.5rem; }
-                .view-switcher button { background: none; border: 1px solid transparent; color: var(--text-secondary); padding: 0.5rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.8rem; }
+                .view-switcher button { background: none; border: 1px solid transparent; color: var(--text-secondary); padding: 0.5rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
                 .view-switcher button:hover { color: var(--text-primary); }
                 .view-switcher button.active { color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(255,255,255,0.1); }
-                .panel-toggle-btn { background: none; border: 1px solid var(--text-secondary); color: var(--text-secondary); border-radius: 6px; padding: 0.5rem; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+                .panel-toggle-btn { background: none; border: 1px solid var(--text-secondary); color: var(--text-secondary); border-radius: 6px; padding: 0.5rem; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; gap: 0.5rem; }
                 .panel-toggle-btn:hover { color: var(--text-primary); border-color: var(--text-primary); }
 
                 .pitch-log-panel { position: fixed; top: 0; right: -100%; width: 100%; height: 100%; background: var(--bg-color); transition: right 0.4s ease-in-out; z-index: 20; display: flex; flex-direction: column; }
@@ -1322,11 +1322,6 @@ export default function App() {
                 .controls-panel { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--panel-bg); backdrop-filter: blur(10px); padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; z-index: 10; border-top: 1px solid var(--border-color); }
                 .controls-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; width: 100%; }
                 .play-controls { display: flex; align-items: center; gap: 1rem; width: 100%; max-width: 400px; }
-                @media (min-width: 768px) {
-                    .controls-panel { flex-direction: row; padding: 1rem 2rem; }
-                    .controls-row { justify-content: space-around; }
-                    .play-controls { max-width: none; }
-                }
 
                 .play-button { background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: var(--text-primary); width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
                 .play-button:hover { border-color: var(--accent-primary); transform: scale(1.05); }
@@ -1383,18 +1378,114 @@ export default function App() {
                 .sz-action-button.danger { color: var(--danger-color); }
                 .sz-action-button.danger:hover { background: rgba(217, 83, 79, 0.2); }
 
+                /* --- EDITS FOR MOBILE RESPONSIVENESS --- */
+
+                /* Hide icon SVGs on desktop and show text */
+                .view-switcher button svg, .panel-toggle-btn svg {
+                    display: none;
+                }
+                .view-switcher button span, .panel-toggle-btn span {
+                    display: inline;
+                }
+
+                /* Mobile Header & Controls */
+                @media (max-width: 768px) {
+                    .header {
+                        flex-wrap: wrap;
+                        gap: 0.5rem;
+                        height: auto;
+                        padding: 0.5rem 1rem;
+                    }
+                    .header-left {
+                        flex-grow: 1;
+                    }
+
+                    /* 1. Make header buttons into icons on mobile */
+                    .view-switcher button span, .panel-toggle-btn span {
+                        display: none; /* Hide text */
+                    }
+                    .view-switcher button svg, .panel-toggle-btn svg {
+                        display: block; /* Show icon */
+                        margin: 0 auto;
+                    }
+                    .view-switcher button, .panel-toggle-btn {
+                        padding: 0.5rem;
+                        width: 40px;
+                        height: 40px;
+                        flex-shrink: 0;
+                    }
+                    .view-switcher {
+                        gap: 0.5rem;
+                    }
+                    .header-title {
+                        font-size: 1.1rem;
+                    }
+
+                    /* 2. Make 3D controls slimmer on mobile */
+                    .controls-panel {
+                        padding: 0.5rem;
+                        gap: 0.5rem;
+                        flex-direction: column;
+                    }
+                    .controls-row {
+                        gap: 0.75rem;
+                    }
+                    .play-controls {
+                        gap: 0.75rem;
+                    }
+                    .play-button {
+                        width: 40px;
+                        height: 40px;
+                    }
+                    .play-button svg {
+                        width: 20px;
+                        height: 20px;
+                    }
+                    .speed-controls button, .camera-controls button {
+                        padding: 0.25rem 0.75rem;
+                        font-size: 0.75rem;
+                    }
+                    .speed-controls, .camera-controls {
+                        gap: 0.25rem;
+                    }
+                }
+
+                /* Desktop Controls Layout */
+                @media (min-width: 768px) {
+                    .controls-panel {
+                        flex-direction: row;
+                        padding: 1rem 2rem;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .controls-row {
+                        justify-content: center;
+                        width: auto;
+                    }
+                    .play-controls {
+                        max-width: none;
+                        flex-grow: 1;
+                    }
+                }
             `}</style>
 
             <div className="header">
                 <div className="header-left">
                     <div className="header-title">PitchFrame</div>
                     <div className="view-switcher">
-                        <button onClick={() => setCurrentView('3d')} className={currentView === '3d' ? 'active' : ''}>3D Pitch Shape</button>
-                        <button onClick={() => setCurrentView('strikezone')} className={currentView === 'strikezone' ? 'active' : ''}>Strikezone</button>
+                        <button onClick={() => setCurrentView('3d')} className={currentView === '3d' ? 'active' : ''} title="3D Pitch Shape">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                            <span>3D Pitch Flight</span>
+                        </button>
+                        <button onClick={() => setCurrentView('strikezone')} className={currentView === 'strikezone' ? 'active' : ''} title="Strikezone">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+                            <span>2D Strikezone</span>
+                        </button>
                     </div>
                 </div>
-                <button className="panel-toggle-btn" onClick={() => setIsPanelOpen(!isPanelOpen)}>
-                    {isPanelOpen ? 'Hide Log' : 'Show Log'}
+                <button className="panel-toggle-btn" onClick={() => setIsPanelOpen(!isPanelOpen)} title={isPanelOpen ? 'Hide Log' : 'Show Log'}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    <span>{isPanelOpen ? 'Hide Log' : 'Show Log'}</span>
                 </button>
             </div>
 
